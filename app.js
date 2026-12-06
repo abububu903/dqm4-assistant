@@ -533,7 +533,6 @@
     buildTree();
   }
   $('#treeClose').onclick = closeTree;
-  $('#crumbDetail').onclick = closeTree; // 面包屑「怪物介绍」返回详情页
   $('#treeDepth').onchange = buildTree;
 
   const SVGNS = 'http://www.w3.org/2000/svg';
@@ -838,5 +837,6 @@
   initFilters();
   renderGrid();
   renderDetail();
+  $('#globalLoading').hidden = true; // 数据就绪即隐藏全局加载层
   window.addEventListener('error', e => console.error('DQM4 tool error:', e.error || e.message));
 })();
