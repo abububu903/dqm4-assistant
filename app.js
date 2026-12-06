@@ -92,9 +92,15 @@
     return x.n || ('#' + id);
   }
   function slugOfId(id) { const x = look.monsters[String(id)]; return x && x.i ? x.i : null; }
+  // WebP 体积比 PNG 小约 65%，支持时用 WebP，不支持时回退 PNG
+  const WEBP_OK = (() => {
+    const c = document.createElement('canvas');
+    return !!(c.toDataURL && c.toDataURL('image/webp').indexOf('data:image/webp') === 0);
+  })();
+  const IMG_EXT = WEBP_OK ? 'webp' : 'png';
   function spriteOfId(id) {
     const s = slugOfId(id);
-    return s ? `sprites/${s}-thumb.png` : '';
+    return s ? `sprites/${s}-thumb.${IMG_EXT}` : '';
   }
   function isReal(id) { const x = look.monsters[String(id)]; return !!(x && x.num != null); }
   function parentIds(e, slot) {
@@ -128,13 +134,43 @@
     return list.sort(cmp);
   }
 
+  // 卡片 DOM 一次创建后复用：筛选/排序/搜索只切换显示与顺序，不销毁 <img>，避免图片重新解码闪烁
+  const cardCache = new Map();
+  const groupCache = new Map();
+  let gridBuilt = false;
+
+  function buildCard(m) {
+    const card = el('div', 'card');
+    const fam = familyName(m.fid);
+    card.innerHTML = `<span class="no">${String(m.num).padStart(3, '0')}</span>
+      <span class="fam-badge" style="--fbadge:${famColor(m.fid)}" title="${esc(fam)}系">${esc(fam.charAt(0))}</span>
+      <img class="mon-img" src="sprites/${esc(m.i)}-thumb.${IMG_EXT}" alt="" decoding="async">
+      <div class="cn" title="${esc(m.n)}">${esc(m.n)}</div>`;
+    card.onclick = () => openDetail(m.id);
+    return card;
+  }
+
   function renderGrid() {
     const list = filtered();
     const grid = $('#monsterGrid');
-    grid.innerHTML = '';
     $('#resultCount').textContent = `共 ${list.length} 只怪物`;
     $('#listHint').textContent = state.sort === 'rarity' ? '稀有度分组' : '全部阶级';
     $('#emptyState').hidden = list.length > 0;
+
+    // 首次：一次性创建全部卡片并缓存
+    if (!gridBuilt) {
+      const frag = document.createDocumentFragment();
+      for (const m of M) {
+        const card = buildCard(m);
+        cardCache.set(m.id, card);
+        frag.appendChild(card);
+      }
+      grid.appendChild(frag);
+      gridBuilt = true;
+    }
+
+    // 全部先隐藏，再按需显示并重排（appendChild 移动已有节点，不重建）
+    for (const card of cardCache.values()) card.hidden = true;
     const frag = document.createDocumentFragment();
     const counts = {};
     if (state.sort === 'rarity') list.forEach(m => { const k = String(m.raid); counts[k] = (counts[k] || 0) + 1; });
@@ -142,17 +178,17 @@
     for (const m of list) {
       if (state.sort === 'rarity' && String(m.raid) !== lastRank) {
         lastRank = String(m.raid);
-        const head = el('div', 'group-title');
+        let head = groupCache.get(lastRank);
+        if (!head) {
+          head = el('div', 'group-title');
+          groupCache.set(lastRank, head);
+        }
         head.innerHTML = `<span>${esc(m.rn)} 阶级</span><span class="cnt">${counts[lastRank]} 只</span>`;
         frag.appendChild(head);
       }
-      const card = el('div', 'card' + (selected === m.id ? ' active' : ''));
-      const fam = familyName(m.fid);
-      card.innerHTML = `<span class="no">${String(m.num).padStart(3, '0')}</span>
-        <span class="fam-badge" style="--fbadge:${famColor(m.fid)}" title="${esc(fam)}系">${esc(fam.charAt(0))}</span>
-        <img class="mon-img" src="sprites/${esc(m.i)}-thumb.png" alt="" decoding="async">
-        <div class="cn" title="${esc(m.n)}">${esc(m.n)}</div>`;
-      card.onclick = () => openDetail(m.id);
+      const card = cardCache.get(m.id);
+      card.hidden = false;
+      card.classList.toggle('active', selected === m.id);
       frag.appendChild(card);
     }
     grid.appendChild(frag);
@@ -184,7 +220,7 @@
     const talentNames = (d.ta || '').split(',').filter(Boolean)
       .map(x => (look.talents[x.split('|')[0]] || {}).n).filter(Boolean);
     hero.innerHTML = `<div class="hero-portrait">
-        <img src="sprites/${esc(m.i)}-thumb.png" alt="">
+        <img src="sprites/${esc(m.i)}-thumb.${IMG_EXT}" alt="">
         <div class="hero-actions"><button class="btn-ghost" id="treeBtn">查看合成树</button></div>
       </div>
       <div class="hero-info"><h2>${esc(m.n)}</h2>
@@ -418,7 +454,7 @@
       const m = monsterById[r.id];
       if (!m) continue;
       const card = el('div', 'rel-monster');
-      card.innerHTML = `<img src="sprites/${esc(m.i)}-thumb.png" alt=""><b>${esc(m.n)}</b><small>No.${String(m.num).padStart(3, '0')} · ${esc(m.rn)} 阶级${r.rate ? ' · ' + esc(r.rate) : ''}</small>`;
+      card.innerHTML = `<img src="sprites/${esc(m.i)}-thumb.${IMG_EXT}" alt=""><b>${esc(m.n)}</b><small>No.${String(m.num).padStart(3, '0')} · ${esc(m.rn)} 阶级${r.rate ? ' · ' + esc(r.rate) : ''}</small>`;
       card.onclick = () => { $('#relModal').hidden = true; openDetail(m.id); };
       grid.appendChild(card);
     }
@@ -728,7 +764,7 @@
         const cell = el('td', 'st-monster-cell');
         if (m) {
           const btn = el('button', 'st-monster');
-          btn.innerHTML = `<img src="sprites/${esc(m.i)}-thumb.png" alt="">
+          btn.innerHTML = `<img src="sprites/${esc(m.i)}-thumb.${IMG_EXT}" alt="">
             <span><b>${esc(m.n)}</b><small>No.${String(m.num).padStart(3,'0')} · ${esc(m.rn)} 阶级 · ${esc(familyName(m.fid))}系</small></span>`;
           btn.onclick = () => { $('#starterModal').hidden = true; openDetail(m.id); };
           cell.appendChild(btn);

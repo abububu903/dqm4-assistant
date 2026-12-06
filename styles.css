@@ -80,6 +80,7 @@ button,input,select{font:inherit;color:inherit}
   border:0;border-bottom:2px solid rgba(110,68,26,.45);border-radius:4px;background:transparent;
   font-size:14px;font-weight:800;color:#fff6d0;
   text-shadow:-1px -1px 0 #6e441a,1px -1px 0 #6e441a,-1px 1px 0 #6e441a,1px 1px 0 #6e441a,0 2px 4px rgba(70,40,10,.5)}
+.group-title[hidden]{display:none}
 .group-title:first-child{margin-top:2px}
 .group-title::before{content:"";width:4px;height:15px;border-radius:2px;background:#fff6d0;box-shadow:0 0 0 1px #6e441a}
 .group-title .cnt{margin-left:auto;color:#fff2cc;font-size:12px;font-weight:700;
