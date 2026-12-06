@@ -1,6 +1,8 @@
 # 勇者斗恶龙怪物仙境·图鉴
 
-《勇者斗恶龙怪物仙境4：枯木国的碧安卡与芙萝拉》（DQM4）的本地辅助图鉴工具。纯前端、零依赖、完全离线，直接用浏览器打开 `index.html` 即可使用。
+《勇者斗恶龙怪物仙境4：枯木国的碧安卡与芙萝拉》（DQM4）的辅助图鉴工具。纯前端、零依赖。
+
+> **在线体验**：[https://abububu903.github.io/dqm4-assistant/](https://abububu903.github.io/dqm4-assistant/)（点击直接打开，无需安装）
 
 ## 功能
 
@@ -12,7 +14,10 @@
 
 ## 使用方法
 
-直接双击 `index.html`（或拖入浏览器），推荐 Chrome。所有数据和图片均为本地文件，无需联网、无需服务器。
+两种方式任选：
+
+- **在线**：直接访问 [https://abububu903.github.io/dqm4-assistant/](https://abububu903.github.io/dqm4-assistant/)，推荐 Chrome
+- **本地**：下载/克隆本仓库后双击 `index.html`（或拖入浏览器）。所有数据和图片均为本地文件，无需联网、无需服务器
 
 ## 数据来源
 
