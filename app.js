@@ -150,7 +150,7 @@
       const fam = familyName(m.fid);
       card.innerHTML = `<span class="no">${String(m.num).padStart(3, '0')}</span>
         <span class="fam-badge" style="--fbadge:${famColor(m.fid)}" title="${esc(fam)}系">${esc(fam.charAt(0))}</span>
-        <img class="mon-img" src="sprites/${esc(m.i)}-thumb.png" alt="" loading="lazy" decoding="async">
+        <img class="mon-img" src="sprites/${esc(m.i)}-thumb.png" alt="" decoding="async">
         <div class="cn" title="${esc(m.n)}">${esc(m.n)}</div>`;
       card.onclick = () => openDetail(m.id);
       frag.appendChild(card);
