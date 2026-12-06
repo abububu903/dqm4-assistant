@@ -2,8 +2,8 @@
   'use strict';
   const M = window.MONSTERS || [];
   const L = window.LOOKUPS || {};
-  const D = window.DETAILS || {};
-  const EDGES = window.TREE || [];
+  let D = window.DETAILS || {};
+  let EDGES = window.TREE || [];
 
   const $ = s => document.querySelector(s);
   const el = (tag, cls, html) => { const n = document.createElement(tag); if (cls) n.className = cls; if (html != null) n.innerHTML = html; return n; };
@@ -18,7 +18,10 @@
   const monsterById = Object.fromEntries(M.map(m => [m.id, m]));
   const monsterBySlug = Object.fromEntries(M.map(m => [m.i, m]));
   const byResult = new Map();
-  for (const e of EDGES) { if (!byResult.has(e.r)) byResult.set(e.r, []); byResult.get(e.r).push(e); }
+  function buildByResult() {
+    byResult.clear();
+    for (const e of EDGES) { if (!byResult.has(e.r)) byResult.set(e.r, []); byResult.get(e.r).push(e); }
+  }
   const statMax = { hp: 2000, mp: 900, att: 1200, def: 1200, agi: 1200, wis: 1200 };
   const statLabel = { hp: 'HP', mp: 'MP', att: '攻击', def: '防御', agi: '速度', wis: '智力' };
   const resZh = { Fire:'火', Water:'水', Wind:'风', Earth:'地', Explosions:'爆炸', Ice:'冰结', Electricity:'电击',
@@ -41,16 +44,42 @@
   }
 
   const locIndex = new Map(), itemIndex = new Map();
-  for (const m of M) {
-    const d = D[m.i] || {};
-    for (const x of (d.l || [])) {
-      if (!locIndex.has(x.l)) locIndex.set(x.l, []);
-      locIndex.get(x.l).push({ id: m.id, cond: [tdZh[x.td], envZh[x.e]].filter(Boolean).join(' / ') });
+  function buildDetailIndexes() {
+    locIndex.clear(); itemIndex.clear();
+    for (const m of M) {
+      const d = D[m.i] || {};
+      for (const x of (d.l || [])) {
+        if (!locIndex.has(x.l)) locIndex.set(x.l, []);
+        locIndex.get(x.l).push({ id: m.id, cond: [tdZh[x.td], envZh[x.e]].filter(Boolean).join(' / ') });
+      }
+      for (const drop of dropList(d)) {
+        if (!itemIndex.has(drop.id)) itemIndex.set(drop.id, []);
+        itemIndex.get(drop.id).push({ id: m.id, rarity: drop.rarity, rate: drop.rate });
+      }
     }
-    for (const drop of dropList(d)) {
-      if (!itemIndex.has(drop.id)) itemIndex.set(drop.id, []);
-      itemIndex.get(drop.id).push({ id: m.id, rarity: drop.rarity, rate: drop.rate });
-    }
+  }
+
+  // 详情/合成树数据体积大（details.js 2.5MB），首页图鉴用不到，改为按需加载，避免阻塞首屏
+  let heavyPromise = null;
+  function loadScript(src) {
+    return new Promise((resolve, reject) => {
+      const s = document.createElement('script');
+      s.src = src; s.onload = resolve; s.onerror = reject;
+      document.head.appendChild(s);
+    });
+  }
+  function loadHeavy() {
+    if (heavyPromise) return heavyPromise;
+    heavyPromise = Promise.all([
+      loadScript('data/details.js'),
+      loadScript('data/tree.js')
+    ]).then(() => {
+      D = window.DETAILS || {};
+      EDGES = window.TREE || [];
+      buildByResult();
+      buildDetailIndexes();
+    });
+    return heavyPromise;
   }
 
   function nameOfId(id) {
@@ -122,7 +151,7 @@
       const fam = familyName(m.fid);
       card.innerHTML = `<span class="no">${String(m.num).padStart(3, '0')}</span>
         <span class="fam-badge" style="--fbadge:${famColor(m.fid)}" title="${esc(fam)}系">${esc(fam.charAt(0))}</span>
-        <img class="mon-img" src="sprites/${esc(m.i)}-thumb.png" alt="">
+        <img class="mon-img" src="sprites/${esc(m.i)}-thumb.png" alt="" loading="lazy" decoding="async">
         <div class="cn" title="${esc(m.n)}">${esc(m.n)}</div>`;
       card.onclick = () => openDetail(m.id);
       frag.appendChild(card);
@@ -130,11 +159,15 @@
     grid.appendChild(frag);
   }
 
-  function openDetail(id) {
+  async function openDetail(id) {
     selected = id;
     $('#detailPanel').hidden = false;
     $('#detailPanel').scrollTop = 0;
     renderGrid();
+    if (!heavyPromise) {
+      $('#detailContent').innerHTML = '<div class="heavy-loading">详情数据加载中…</div>';
+      try { await loadHeavy(); } catch (e) { console.error('详情数据加载失败', e); }
+    }
     renderDetail();
   }
 
@@ -735,5 +768,9 @@
   initFilters();
   renderGrid();
   renderDetail();
+  // 首屏图鉴渲染完成后，浏览器空闲时在后台预取详情数据；用户此时点开会更快
+  const prefetch = () => loadHeavy().catch(() => {});
+  if ('requestIdleCallback' in window) requestIdleCallback(prefetch, { timeout: 3000 });
+  else setTimeout(prefetch, 1500);
   window.addEventListener('error', e => console.error('DQM4 tool error:', e.error || e.message));
 })();
