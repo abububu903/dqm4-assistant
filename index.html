@@ -56,11 +56,16 @@
 </div>
 
 <section id="detailPanel" class="detail-page" hidden>
-  <div class="detail-page-inner">
-    <div class="detail-top">
+  <div class="detail-top">
+    <div class="detail-top-inner">
+      <div class="detail-brand">
+        <img class="brand-logo" src="assets/logo.png" alt="勇者斗恶龙怪物仙境4">
+        <h1>怪物介绍</h1>
+      </div>
       <button id="detailBack" class="btn-ghost">← 返回图鉴</button>
-      <span>怪物介绍</span>
     </div>
+  </div>
+  <div class="detail-page-inner">
     <div id="detailContent"></div>
   </div>
 </section>
@@ -68,7 +73,7 @@
 <div id="starterModal" class="modal" hidden>
   <div class="modal-card starter-card">
     <div class="modal-head">
-      <div><h2>初始伙伴</h2><p>两位主角的人物介绍与全部初始伙伴对照，一表看全</p></div>
+      <div><h2>初始伙伴</h2></div>
       <button id="starterClose" class="btn-ghost">关闭</button>
     </div>
     <div id="starterBody" class="starter-body"></div>
@@ -88,14 +93,15 @@
 <div id="treeModal" class="modal" hidden>
   <div class="modal-card tree-card">
     <div class="modal-head">
-      <div>
+      <div class="tree-brand">
+        <img class="brand-logo" src="assets/logo.png" alt="勇者斗恶龙怪物仙境4">
         <h2 id="treeTitle">合成树</h2>
       </div>
       <div class="modal-actions">
         <label>展开层数
           <select id="treeDepth"><option selected>3</option><option>5</option><option>8</option><option>10</option></select>
         </label>
-        <button id="treeClose" class="mini-btn close-btn" title="关闭">×</button>
+        <button id="treeClose" class="mini-btn close-btn" title="关闭">关闭</button>
       </div>
     </div>
     <div class="tree-legend">

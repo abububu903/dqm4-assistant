@@ -45,6 +45,7 @@
 
   // 详情数据按单怪物分片（data/details/{slug}.js，平均 4KB），点开谁才加载谁
   const detailCache = new Map(); // slug -> Promise
+  let detailLoadToken = 0; // 防止快速切换怪物时旧的延迟加载框覆盖新内容
   const locIndex = new Map(), itemIndex = new Map();
   let indexPromise = null, treePromise = null;
   function loadScript(src) {
@@ -171,6 +172,7 @@
 
     // 全部先隐藏，再按需显示并重排（appendChild 移动已有节点，不重建）
     for (const card of cardCache.values()) card.hidden = true;
+    for (const head of groupCache.values()) head.hidden = true;
     const frag = document.createDocumentFragment();
     const counts = {};
     if (state.sort === 'rarity') list.forEach(m => { const k = String(m.raid); counts[k] = (counts[k] || 0) + 1; });
@@ -184,6 +186,7 @@
           groupCache.set(lastRank, head);
         }
         head.innerHTML = `<span>${esc(m.rn)} 阶级</span><span class="cnt">${counts[lastRank]} 只</span>`;
+        head.hidden = false;
         frag.appendChild(head);
       }
       const card = cardCache.get(m.id);
@@ -201,8 +204,15 @@
     renderGrid();
     const m = monsterById[id];
     if (!detailCache.has(m && m.i)) {
-      $('#detailContent').innerHTML = '<div class="heavy-loading">详情加载中…</div>';
+      // 延迟 140ms 才显示加载框：分片通常几十毫秒就绪，快速网络下不闪这一下
+      const token = (detailLoadToken = (detailLoadToken || 0) + 1);
+      const timer = setTimeout(() => {
+        if (token === detailLoadToken) {
+          $('#detailContent').innerHTML = '<div class="heavy-loading">详情加载中…</div>';
+        }
+      }, 140);
       await loadDetail(m && m.i);
+      clearTimeout(timer);
     }
     renderDetail();
     loadIndex().catch(() => {}); // 关联弹窗用的反向索引，后台加载
@@ -241,6 +251,9 @@
     body.appendChild(skillsSection(m, d));
     body.appendChild(resSection(d));
     body.appendChild(synthSection(m, d));
+    // 淡入：先只渲染 hero，下一帧再挂载 sections 触发进入动画，避免内容瞬间跳现
+    hero.classList.add('fade-in');
+    body.classList.add('fade-in');
     panel.appendChild(body);
   }
 
@@ -326,7 +339,7 @@
     for (const [starKey, valKey] of overviewStats) {
       const row = el('div', 'stat-row');
       row.innerHTML = `<span>${statLabel[starKey]}</span><span class="bar"><i style="width:${Math.min(100,(m[valKey]||0)/statMax[starKey]*100)}%"></i></span>
-        <span class="val">${m[valKey] ?? '—'} <span class="stars">${stars(m[starKey])}</span></span>`;
+        <span class="val"><b>${m[valKey] ?? '—'}</b><span class="stars">${stars(m[starKey])}</span></span>`;
       side.appendChild(row);
     }
     wrap.appendChild(side);
@@ -736,7 +749,6 @@
   function renderStarter() {
     const body = $('#starterBody');
     body.innerHTML = '';
-    body.appendChild(el('p', 'st-note', '开局主角二选一，两人差异在「容易成为伙伴的系别」与「战斗中偶尔触发」。「任意」表示该问题回答是/否均可，不影响结果。'));
 
     for (const key of ['bianca', 'flora']) {
       const h = STARTERS[key];
