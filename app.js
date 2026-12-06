@@ -513,7 +513,6 @@
   }
 
   async function openTree(m) {
-    $('#treeTitle').textContent = `${m.n} · 合成树`;
     $('#treeModal').hidden = false;
     if (!treePromise) {
       $('#treeBody').innerHTML = '<div class="heavy-loading">合成树数据加载中…</div>';

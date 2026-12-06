@@ -220,7 +220,7 @@ button,input,select{font:inherit;color:inherit}
 .tree-card{width:100vw;height:100vh;border-width:0;border-radius:0}
 .tree-brand{display:flex;align-items:center;gap:12px}
 .tree-brand .brand-logo{height:44px}
-.tree-brand h2{margin:0}
+.tree-brand h2{margin:0;font-size:17px}
 .tree-body{cursor:grab;user-select:none;touch-action:none}
 .tree-body.dragging{cursor:grabbing}
 .flow-stage{transition:none}
@@ -292,7 +292,7 @@ button,input,select{font:inherit;color:inherit}
 .flow-node .fmeta{font-size:9.5px;fill:#8a6a3c}
 .flow-node.wild .fname{font-size:10.5px;fill:var(--brown3);font-weight:600}
 .flow-caption{font-size:11px;fill:#a8410d;font-weight:700}
-.legend-items{display:flex;gap:18px;flex-wrap:wrap}
+.legend-items{display:flex;gap:16px;flex-wrap:nowrap;white-space:nowrap}
 .zoom-actions{display:flex;align-items:center;gap:6px;font-size:11px;color:var(--muted)}
 .mini-btn{min-width:26px;height:26px;padding:0 6px;border:1px solid #fff0c0;border-radius:7px;background:var(--gold);
   cursor:pointer;color:var(--brown2);font-size:13px;line-height:1;font-weight:700;box-shadow:0 2px 0 #b8913a}
@@ -384,6 +384,7 @@ button,input,select{font:inherit;color:inherit}
   .modal-head p{font-size:11px}
   .tree-brand{gap:8px}
   .tree-brand .brand-logo{height:32px}
+  .modal-head .tree-brand h2{font-size:14px}
   .modal-head .btn-ghost{white-space:nowrap;padding:6px 11px}
   .starter-body{padding:10px 12px 12px}
   .st-note{font-size:10.5px;margin-bottom:6px}
@@ -404,7 +405,7 @@ button,input,select{font:inherit;color:inherit}
   /* 合成树: 头部控件与图例紧凑换行 */
   .modal-actions{flex-wrap:wrap;gap:8px;justify-content:flex-end}
   .tree-legend{padding:8px 12px;gap:8px;flex-wrap:wrap;font-size:10px}
-  .legend-items{gap:8px 14px}
+  .legend-items{gap:10px;flex-wrap:nowrap}
   .tree-legend .zoom-actions{margin-left:auto}
   .tree-body{max-height:none}
 }
