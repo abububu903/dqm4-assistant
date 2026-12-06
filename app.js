@@ -203,18 +203,15 @@
     $('#detailPanel').scrollTop = 0;
     renderGrid();
     const m = monsterById[id];
-    if (!detailCache.has(m && m.i)) {
-      // 延迟 140ms 才显示加载框：分片通常几十毫秒就绪，快速网络下不闪这一下
+
+    // 主体数据（头像/名字/编号/系别/阶级/能力值）都在内存 m 里，立即渲染，不让用户盯着空框等网络
+    renderDetail(true);
+    if (m && !detailCache.has(m.i)) {
       const token = (detailLoadToken = (detailLoadToken || 0) + 1);
-      const timer = setTimeout(() => {
-        if (token === detailLoadToken) {
-          $('#detailContent').innerHTML = '<div class="heavy-loading">详情加载中…</div>';
-        }
-      }, 140);
-      await loadDetail(m && m.i);
-      clearTimeout(timer);
+      await loadDetail(m.i);
+      // 分片到位后补齐地点/掉落/特性/技能/耐性等附加字段；期间切走则跳过，避免覆盖新内容
+      if (token === detailLoadToken && selected === id) renderDetail(false);
     }
-    renderDetail();
     loadIndex().catch(() => {}); // 关联弹窗用的反向索引，后台加载
   }
 
@@ -222,10 +219,12 @@
     return String(s || '').split(',').map(x => x.split('|')).filter(a => a[0] && a[0] !== 'undefined');
   }
 
-  function renderDetail() {
+  function renderDetail(animate = true) {
     if (!selected || !monsterById[selected]) return;
     const panel = $('#detailContent');
     const m = monsterById[selected], d = D[m.i] || {};
+    // 二次补齐时复用已有头像节点，避免重建 <img> 造成视觉重载
+    const prevImg = animate ? null : panel.querySelector('.hero-portrait img');
     const hero = el('div', 'detail-hero');
     const talentNames = (d.ta || '').split(',').filter(Boolean)
       .map(x => (look.talents[x.split('|')[0]] || {}).n).filter(Boolean);
@@ -240,6 +239,11 @@
       <span class="tag talent-tag" id="talentTag">天生特技：${esc(talentNames.join(' / ') || '—')}</span></div>
       <p class="desc">${esc(m.tv || '暂无图鉴描述')}</p>
       <div id="heroRelations"></div></div>`;
+    // 头像 src 未变时直接复用旧节点，浏览器不会重新解码/闪烁
+    const newImg = hero.querySelector('.hero-portrait img');
+    if (prevImg && newImg && prevImg.getAttribute('src') === newImg.getAttribute('src')) {
+      newImg.replaceWith(prevImg);
+    }
     panel.innerHTML = '';
     panel.appendChild(hero);
     $('#heroRelations').appendChild(relationTags(d));
@@ -252,8 +256,7 @@
     body.appendChild(resSection(d));
     body.appendChild(synthSection(m, d));
     // 淡入：先只渲染 hero，下一帧再挂载 sections 触发进入动画，避免内容瞬间跳现
-    hero.classList.add('fade-in');
-    body.classList.add('fade-in');
+    if (animate) { hero.classList.add('fade-in'); body.classList.add('fade-in'); }
     panel.appendChild(body);
   }
 
