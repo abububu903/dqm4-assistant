@@ -2,7 +2,7 @@
   'use strict';
   const M = window.MONSTERS || [];
   const L = window.LOOKUPS || {};
-  let D = window.DETAILS || {};
+  const D = {}; // 单怪物分片按需填充：D[slug] = 详情
   let EDGES = window.TREE || [];
 
   const $ = s => document.querySelector(s);
@@ -43,24 +43,10 @@
     }));
   }
 
+  // 详情数据按单怪物分片（data/details/{slug}.js，平均 4KB），点开谁才加载谁
+  const detailCache = new Map(); // slug -> Promise
   const locIndex = new Map(), itemIndex = new Map();
-  function buildDetailIndexes() {
-    locIndex.clear(); itemIndex.clear();
-    for (const m of M) {
-      const d = D[m.i] || {};
-      for (const x of (d.l || [])) {
-        if (!locIndex.has(x.l)) locIndex.set(x.l, []);
-        locIndex.get(x.l).push({ id: m.id, cond: [tdZh[x.td], envZh[x.e]].filter(Boolean).join(' / ') });
-      }
-      for (const drop of dropList(d)) {
-        if (!itemIndex.has(drop.id)) itemIndex.set(drop.id, []);
-        itemIndex.get(drop.id).push({ id: m.id, rarity: drop.rarity, rate: drop.rate });
-      }
-    }
-  }
-
-  // 详情/合成树数据体积大（details.js 2.5MB），首页图鉴用不到，改为按需加载，避免阻塞首屏
-  let heavyPromise = null;
+  let indexPromise = null, treePromise = null;
   function loadScript(src) {
     return new Promise(resolve => {
       const s = document.createElement('script');
@@ -68,18 +54,31 @@
       document.head.appendChild(s);
     });
   }
-  function loadHeavy() {
-    if (heavyPromise) return heavyPromise;
-    heavyPromise = Promise.all([
-      loadScript('data/details.js'),
-      loadScript('data/tree.js')
-    ]).then(() => {
-      D = window.DETAILS || {};
+  function loadDetail(slug) {
+    if (!slug) return Promise.resolve();
+    if (detailCache.has(slug)) return detailCache.get(slug);
+    const p = loadScript(`data/details/${slug}.js`).then(ok => {
+      if (ok && window.DETAIL) D[slug] = window.DETAIL;
+    });
+    detailCache.set(slug, p);
+    return p;
+  }
+  function loadIndex() {
+    if (indexPromise) return indexPromise;
+    indexPromise = loadScript('data/detail-index.js').then(() => {
+      const idx = window.DETAIL_INDEX || {};
+      for (const [k, v] of Object.entries(idx.loc || {})) locIndex.set(Number(k), v);      // 地点 id 是数字
+      for (const [k, v] of Object.entries(idx.item || {})) itemIndex.set(k, v);            // 道具 id 来自字符串解析，保持字符串
+    });
+    return indexPromise;
+  }
+  function loadTreeData() {
+    if (treePromise) return treePromise;
+    treePromise = loadScript('data/tree.js').then(() => {
       EDGES = window.TREE || [];
       buildByResult();
-      buildDetailIndexes();
     });
-    return heavyPromise;
+    return treePromise;
   }
 
   function nameOfId(id) {
@@ -164,11 +163,13 @@
     $('#detailPanel').hidden = false;
     $('#detailPanel').scrollTop = 0;
     renderGrid();
-    if (!heavyPromise) {
-      $('#detailContent').innerHTML = '<div class="heavy-loading">详情数据加载中…</div>';
-      try { await loadHeavy(); } catch (e) { console.error('详情数据加载失败', e); }
+    const m = monsterById[id];
+    if (!detailCache.has(m && m.i)) {
+      $('#detailContent').innerHTML = '<div class="heavy-loading">详情加载中…</div>';
+      await loadDetail(m && m.i);
     }
     renderDetail();
+    loadIndex().catch(() => {}); // 关联弹窗用的反向索引，后台加载
   }
 
   function parsePipe(s) {
@@ -401,7 +402,8 @@
     return box;
   }
 
-  function openRelation(kind, id, name) {
+  async function openRelation(kind, id, name) {
+    if (!indexPromise) await loadIndex();
     const seen = new Set(), rows = [];
     for (const r of ((kind === 'loc' ? locIndex : itemIndex).get(id) || [])) {
       if (seen.has(r.id)) continue;
@@ -452,7 +454,7 @@
       c.slice(0, 80).forEach(x => {
         const ch = el('span', 'chip clickable', esc(nameOfId(x.rid)));
         ch.title = `搭配 ${nameOfId(x.p1)} / ${nameOfId(x.p2)}`;
-        ch.onclick = () => { selected = x.rid; $('#detailPanel').scrollTop = 0; renderGrid(); renderDetail(); };
+        ch.onclick = () => { $('#detailPanel').scrollTop = 0; openDetail(x.rid); };
         chips.appendChild(ch);
       });
       s2.appendChild(chips);
@@ -461,9 +463,13 @@
     return box;
   }
 
-  function openTree(m) {
+  async function openTree(m) {
     $('#treeTitle').textContent = `${m.n} · 合成树`;
     $('#treeModal').hidden = false;
+    if (!treePromise) {
+      $('#treeBody').innerHTML = '<div class="heavy-loading">合成树数据加载中…</div>';
+      await loadTreeData();
+    }
     buildTree();
   }
   $('#treeClose').onclick = () => { $('#treeModal').hidden = true; };
@@ -768,9 +774,5 @@
   initFilters();
   renderGrid();
   renderDetail();
-  // 首屏图鉴渲染完成后，浏览器空闲时在后台预取详情数据；用户此时点开会更快
-  const prefetch = () => loadHeavy().catch(() => {});
-  if ('requestIdleCallback' in window) requestIdleCallback(prefetch, { timeout: 3000 });
-  else setTimeout(prefetch, 1500);
   window.addEventListener('error', e => console.error('DQM4 tool error:', e.error || e.message));
 })();
