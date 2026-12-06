@@ -7,13 +7,20 @@
 <link rel="stylesheet" href="styles.css">
 </head>
 <body>
-<div id="globalLoading" class="loading"><img class="brand-logo" src="assets/logo.png" alt=""></div>
+<div id="globalLoading" class="loading" hidden><img class="brand-logo" src="assets/logo.png" alt=""></div>
+<script>
+  // 加载动画按需显示：仅当数据加载超过阈值（250ms）仍未就绪时才出现，避免快速加载时一闪而过
+  window.__loadingTimer = setTimeout(function () {
+    var el = document.getElementById('globalLoading');
+    if (el) el.hidden = false;
+  }, 250);
+</script>
 <div class="app">
   <header class="topbar">
     <div class="brand">
       <img id="homeLogo" class="brand-logo logo-home" src="assets/logo.png" alt="勇者斗恶龙怪物仙境4 · 枯木国的碧安卡与芙萝拉" title="返回首页">
       <div>
-        <h1>怪物图鉴 <span class="ver-badge" title="游戏首发版本 · 数据快照基于 MetalKid / DQ World 首发数据">Ver 1.0 · 2026-12-03 首发</span></h1>
+        <h1>怪物图鉴 <span class="ver-badge" title="数据快照基于 MetalKid / DQ World 首发数据">Ver 1.0 · 2026-12-03</span></h1>
         <p>580 只怪物 · 全阶级合成检索</p>
       </div>
     </div>
@@ -41,7 +48,10 @@
               <option value="name">名称</option>
             </select>
           </label>
-          <select id="filterRarity"><option value="">全部</option></select>
+          <select id="filterRarity">
+            <option value="asc" selected>正序</option>
+            <option value="desc">倒序</option>
+          </select>
           <button id="filterReset" class="mini-btn wide">重置</button>
         </div>
       </div>

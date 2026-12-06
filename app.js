@@ -116,7 +116,7 @@
   function famColor(fid) { return FAM_COLORS[String(fid)] || '#657AAB'; }
 
   let selected = null;
-  const state = { q: '', family: '', rarity: '', sort: 'rarity' };
+  const state = { q: '', family: '', rarity: '', sort: 'rarity', order: 'asc' };
 
   function filtered() {
     const q = state.q.trim().toLowerCase();
@@ -127,10 +127,11 @@
       const hay = [m.n, m.i, String(m.num).padStart(3, '0'), String(m.num), familyName(m.fid), rankName(m.raid)].join(' ').toLowerCase();
       return hay.includes(q);
     });
+    const dir = state.order === 'desc' ? -1 : 1; // 正序=低阶→高阶，倒序=高阶→低阶
     const cmp = {
-      rarity: (a, b) => Number(b.raid || 0) - Number(a.raid || 0) || a.num - b.num,
-      num: (a, b) => a.num - b.num,
-      name: (a, b) => String(a.n).localeCompare(String(b.n), 'zh-CN') || a.num - b.num
+      rarity: (a, b) => dir * (Number(a.raid || 0) - Number(b.raid || 0)) || dir * (a.num - b.num),
+      num: (a, b) => dir * (a.num - b.num),
+      name: (a, b) => dir * String(a.n).localeCompare(String(b.n), 'zh-CN') || dir * (a.num - b.num)
     }[state.sort];
     return list.sort(cmp);
   }
@@ -155,7 +156,9 @@
     const list = filtered();
     const grid = $('#monsterGrid');
     $('#resultCount').textContent = `共 ${list.length} 只怪物`;
-    $('#listHint').textContent = state.sort === 'rarity' ? '稀有度分组' : '全部阶级';
+    $('#listHint').textContent = state.sort === 'rarity'
+      ? `稀有度分组 · ${state.order === 'desc' ? '倒序' : '正序'}`
+      : '全部阶级';
     $('#emptyState').hidden = list.length > 0;
 
     // 首次：一次性创建全部卡片并缓存
@@ -809,11 +812,16 @@
     rars.forEach(id => rar.appendChild(new Option(rankName(id) + ' 阶级', id)));
     $('#search').addEventListener('input', e => { state.q = e.target.value; renderGrid(); });
     fam.onchange = e => { state.family = e.target.value; renderGrid(); };
-    rar.onchange = e => { state.rarity = e.target.value; renderGrid(); };
+    rar.onchange = e => {
+      const v = e.target.value;
+      if (v === 'asc' || v === 'desc') { state.order = v; state.rarity = ''; }
+      else state.rarity = v;
+      renderGrid();
+    };
     $('#sortBy').onchange = e => { state.sort = e.target.value; renderGrid(); };
     $('#filterReset').onclick = () => {
-      state.q = ''; state.family = ''; state.rarity = ''; state.sort = 'rarity';
-      $('#search').value = ''; fam.value = ''; rar.value = ''; $('#sortBy').value = 'rarity';
+      state.q = ''; state.family = ''; state.rarity = ''; state.sort = 'rarity'; state.order = 'asc';
+      $('#search').value = ''; fam.value = ''; rar.value = 'asc'; $('#sortBy').value = 'rarity';
       renderGrid();
     };
     $('#detailBack').onclick = () => { $('#detailPanel').hidden = true; };
@@ -837,6 +845,7 @@
   initFilters();
   renderGrid();
   renderDetail();
-  $('#globalLoading').hidden = true; // 数据就绪即隐藏全局加载层
+  clearTimeout(window.__loadingTimer);          // 数据已就绪，取消待触发的加载动画
+  $('#globalLoading').hidden = true;            // 无论动画是否已显示，立即隐藏
   window.addEventListener('error', e => console.error('DQM4 tool error:', e.error || e.message));
 })();
