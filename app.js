@@ -62,9 +62,9 @@
   // 详情/合成树数据体积大（details.js 2.5MB），首页图鉴用不到，改为按需加载，避免阻塞首屏
   let heavyPromise = null;
   function loadScript(src) {
-    return new Promise((resolve, reject) => {
+    return new Promise(resolve => {
       const s = document.createElement('script');
-      s.src = src; s.onload = resolve; s.onerror = reject;
+      s.src = src; s.onload = () => resolve(true); s.onerror = () => resolve(false);
       document.head.appendChild(s);
     });
   }
