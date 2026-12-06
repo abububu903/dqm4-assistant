@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>勇者斗恶龙怪物仙境·图鉴</title>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<div class="app">
+  <header class="topbar">
+    <div class="brand">
+      <img class="brand-logo" src="assets/logo.png" alt="勇者斗恶龙怪物仙境4 · 枯木国的碧安卡与芙萝拉">
+      <div>
+        <h1>怪物图鉴 <span class="ver-badge" title="游戏首发版本 · 数据快照基于 MetalKid / DQ World 首发数据">Ver 1.0 · 2026-12-03 首发</span></h1>
+        <p>580 只怪物 · 全阶级合成检索</p>
+      </div>
+    </div>
+    <div class="search-row">
+      <div class="search-wrap">
+        <input id="search" type="search" placeholder="搜索怪物名 / 编号 / 英文名…" autocomplete="off">
+      </div>
+      <button id="starterBtn" class="tool-btn">初始伙伴</button>
+    </div>
+  </header>
+
+  <main class="layout">
+    <section class="list-panel">
+      <div class="list-head">
+        <div class="list-head-info">
+          <span id="resultCount">加载中…</span>
+          <span class="legend" id="listHint">全部阶级</span>
+        </div>
+        <div class="list-head-filters">
+          <select id="filterFamily"><option value="">全系列</option></select>
+          <label class="sortsel">类型
+            <select id="sortBy">
+              <option value="rarity" selected>稀有度</option>
+              <option value="num">编号</option>
+              <option value="name">名称</option>
+            </select>
+          </label>
+          <select id="filterRarity"><option value="">全部</option></select>
+          <button id="filterReset" class="mini-btn wide">重置</button>
+        </div>
+      </div>
+      <div id="monsterGrid" class="grid"></div>
+      <div id="emptyState" class="empty" hidden>没有匹配的怪物，换个关键词试试。</div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <span>数据源：MetalKid DQM4 Database（本地快照） · GameWith DQM4 Wiki 交叉校验</span>
+    <span>图片版权归 SQUARE ENIX，仅供个人查询使用</span>
+  </footer>
+</div>
+
+<section id="detailPanel" class="detail-page" hidden>
+  <div class="detail-page-inner">
+    <div class="detail-top">
+      <button id="detailBack" class="btn-ghost">← 返回图鉴</button>
+      <span>怪物介绍</span>
+    </div>
+    <div id="detailContent"></div>
+  </div>
+</section>
+
+<div id="starterModal" class="modal" hidden>
+  <div class="modal-card starter-card">
+    <div class="modal-head">
+      <div><h2>初始伙伴</h2><p>两位主角的人物介绍与全部初始伙伴对照，一表看全</p></div>
+      <button id="starterClose" class="btn-ghost">关闭</button>
+    </div>
+    <div id="starterBody" class="starter-body"></div>
+  </div>
+</div>
+
+<div id="relModal" class="modal" hidden>
+  <div class="modal-card rel-card">
+    <div class="modal-head">
+      <div><h2 id="relTitle"></h2><p id="relSub"></p></div>
+      <button id="relClose" class="btn-ghost">关闭</button>
+    </div>
+    <div id="relBody" class="rel-body"></div>
+  </div>
+</div>
+
+<div id="treeModal" class="modal" hidden>
+  <div class="modal-card tree-card">
+    <div class="modal-head">
+      <div>
+        <h2 id="treeTitle">合成树</h2>
+      </div>
+      <div class="modal-actions">
+        <label>展开层数
+          <select id="treeDepth"><option selected>3</option><option>5</option><option>8</option><option>10</option></select>
+        </label>
+        <button id="treeClose" class="mini-btn close-btn" title="关闭">×</button>
+      </div>
+    </div>
+    <div class="tree-legend">
+      <div class="legend-items">
+        <span><b>→</b> 箭头指向亲代</span><span><b>实线</b> 明确怪物</span><span><b>虚线</b> 系别/阶级通配</span>
+      </div>
+      <div class="zoom-actions">
+        <button id="treeZoomOut" class="mini-btn" title="缩小">−</button>
+        <span id="treeZoomLabel">100%</span>
+        <button id="treeZoomIn" class="mini-btn" title="放大">＋</button>
+        <button id="treeFit" class="mini-btn wide" title="适应宽度">适应</button>
+      </div>
+    </div>
+    <div id="treeBody" class="tree-body"></div>
+  </div>
+</div>
+
+<script src="data/monsters.js"></script>
+<script src="data/lookups.js"></script>
+<script src="data/details.js"></script>
+<script src="data/tree.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
