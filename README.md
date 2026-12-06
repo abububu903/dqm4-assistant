@@ -25,7 +25,9 @@
 - 初始伙伴数据：`dqworldcn.com`
 - 人物头像与 Logo：用户提供的本地图片
 
-`fetch_data.js` / `fetch_sprites.js` 为数据抓取脚本，`mobile-check.js` 为移动端布局验证脚本，仅开发维护时使用，运行时不加载。
+`fetch_data.js` / `fetch_sprites.js` 为数据抓取脚本，`split_details.js` 把全量详情拆成单怪物分片（`data/details/`）与反向索引，`mobile-check.js` 为移动端布局验证脚本，仅开发维护时使用，运行时不加载。
+
+详情数据按怪物分片存放，点开某只怪物时才加载对应文件，因此首屏图鉴打开很快。
 
 ## 版权声明
 
