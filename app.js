@@ -230,7 +230,6 @@
       .map(x => (look.talents[x.split('|')[0]] || {}).n).filter(Boolean);
     hero.innerHTML = `<div class="hero-portrait">
         <img src="sprites/${esc(m.i)}-thumb.${IMG_EXT}" alt="">
-        <div class="hero-actions"><button class="btn-ghost" id="treeBtn">查看合成树</button></div>
       </div>
       <div class="hero-info"><h2>${esc(m.n)}</h2>
       <div class="meta"><span class="tag no">No.${String(m.num).padStart(3,'0')}</span>
@@ -247,7 +246,6 @@
     panel.innerHTML = '';
     panel.appendChild(hero);
     $('#heroRelations').appendChild(relationTags(d));
-    $('#treeBtn').onclick = () => openTree(m);
     bindTalentTip(d, talentNames.join(' / '));
 
     const body = el('div', 'detail-sections');
@@ -515,16 +513,27 @@
     return box;
   }
 
+  // 页面导航：首页 → 怪物介绍 → 合成树（独立界面，逐级返回）
+  function goHome() {
+    $('#treePage').hidden = true;
+    $('#detailPanel').hidden = true;
+  }
+  function closeTree() {
+    $('#treePage').hidden = true;
+    $('#detailPanel').hidden = false; // 合成树从详情进入，返回时恢复详情
+  }
   async function openTree(m) {
-    $('#treeModal').hidden = false;
+    $('#detailPanel').hidden = true; // 切到独立合成树界面，隐藏详情
+    $('#treePage').hidden = false;
+    $('#treePage').scrollTop = 0;
     if (!treePromise) {
       $('#treeBody').innerHTML = '<div class="heavy-loading">合成树数据加载中…</div>';
       await loadTreeData();
     }
     buildTree();
   }
-  $('#treeClose').onclick = () => { $('#treeModal').hidden = true; };
-  $('#treeModal').onclick = e => { if (e.target.id === 'treeModal') $('#treeModal').hidden = true; };
+  $('#treeClose').onclick = closeTree;
+  $('#crumbDetail').onclick = closeTree; // 面包屑「怪物介绍」返回详情页
   $('#treeDepth').onchange = buildTree;
 
   const SVGNS = 'http://www.w3.org/2000/svg';
@@ -809,6 +818,11 @@
       renderGrid();
     };
     $('#detailBack').onclick = () => { $('#detailPanel').hidden = true; };
+    $('#treeBtn').onclick = () => openTree();
+    // 三处 logo 点击返回首页（关闭详情与合成树界面）
+    $('#homeLogo').onclick = goHome;
+    $('#detailLogo').onclick = goHome;
+    $('#treeLogo').onclick = goHome;
     $('#starterBtn').onclick = openStarter;
     $('#starterClose').onclick = () => { $('#starterModal').hidden = true; };
     $('#starterModal').onclick = e => { if (e.target.id === 'starterModal') $('#starterModal').hidden = true; };
@@ -816,7 +830,7 @@
       if (e.key !== 'Escape') return;
       if (!$('#starterModal').hidden) $('#starterModal').hidden = true;
       else if (!$('#relModal').hidden) $('#relModal').hidden = true;
-      else if (!$('#treeModal').hidden) $('#treeModal').hidden = true;
+      else if (!$('#treePage').hidden) closeTree();
       else if (!$('#detailPanel').hidden) $('#detailPanel').hidden = true;
     });
   }

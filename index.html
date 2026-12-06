@@ -10,7 +10,7 @@
 <div class="app">
   <header class="topbar">
     <div class="brand">
-      <img class="brand-logo" src="assets/logo.png" alt="勇者斗恶龙怪物仙境4 · 枯木国的碧安卡与芙萝拉">
+      <img id="homeLogo" class="brand-logo logo-home" src="assets/logo.png" alt="勇者斗恶龙怪物仙境4 · 枯木国的碧安卡与芙萝拉" title="返回首页">
       <div>
         <h1>怪物图鉴 <span class="ver-badge" title="游戏首发版本 · 数据快照基于 MetalKid / DQ World 首发数据">Ver 1.0 · 2026-12-03 首发</span></h1>
         <p>580 只怪物 · 全阶级合成检索</p>
@@ -59,10 +59,13 @@
   <div class="detail-top">
     <div class="detail-top-inner">
       <div class="detail-brand">
-        <img class="brand-logo" src="assets/logo.png" alt="勇者斗恶龙怪物仙境4">
-        <h1>怪物介绍</h1>
+        <img id="detailLogo" class="brand-logo logo-home" src="assets/logo.png" alt="返回首页" title="返回首页">
+        <h1 id="detailBrandTitle">怪物介绍</h1>
       </div>
-      <button id="detailBack" class="btn-ghost">← 返回图鉴</button>
+      <div class="detail-top-actions">
+        <button id="treeBtn" class="btn-ghost">查看合成树</button>
+        <button id="detailBack" class="btn-ghost">← 返回</button>
+      </div>
     </div>
   </div>
   <div class="detail-page-inner">
@@ -90,34 +93,38 @@
   </div>
 </div>
 
-<div id="treeModal" class="modal" hidden>
-  <div class="modal-card tree-card">
-    <div class="modal-head">
+<section id="treePage" class="tree-page" hidden>
+  <div class="tree-top">
+    <div class="tree-top-inner">
       <div class="tree-brand">
-        <img class="brand-logo" src="assets/logo.png" alt="勇者斗恶龙怪物仙境4">
-        <h2 id="treeTitle">合成树</h2>
+        <img id="treeLogo" class="brand-logo logo-home" src="assets/logo.png" alt="返回首页" title="返回首页">
+        <nav class="crumb">
+          <button id="crumbDetail" class="crumb-link" title="返回怪物介绍">怪物介绍</button>
+          <span class="crumb-sep">/</span>
+          <span class="crumb-current">合成树</span>
+        </nav>
       </div>
       <div class="modal-actions">
         <label>展开层数
           <select id="treeDepth"><option selected>3</option><option>5</option><option>8</option><option>10</option></select>
         </label>
-        <button id="treeClose" class="mini-btn close-btn" title="关闭">关闭</button>
+        <button id="treeClose" class="mini-btn close-btn" title="返回">← 返回</button>
       </div>
     </div>
-    <div class="tree-legend">
-      <div class="legend-items">
-        <span><b>→</b> 亲代</span><span><b>实线</b> 确定</span><span><b>虚线</b> 通配</span>
-      </div>
-      <div class="zoom-actions">
-        <button id="treeZoomOut" class="mini-btn" title="缩小">−</button>
-        <span id="treeZoomLabel">100%</span>
-        <button id="treeZoomIn" class="mini-btn" title="放大">＋</button>
-        <button id="treeFit" class="mini-btn wide" title="适应宽度">适应</button>
-      </div>
-    </div>
-    <div id="treeBody" class="tree-body"></div>
   </div>
-</div>
+  <div class="tree-legend">
+    <div class="legend-items">
+      <span><b>→</b> 亲代</span><span><b>实线</b> 确定</span><span><b>虚线</b> 通配</span>
+    </div>
+    <div class="zoom-actions">
+      <button id="treeZoomOut" class="mini-btn" title="缩小">−</button>
+      <span id="treeZoomLabel">100%</span>
+      <button id="treeZoomIn" class="mini-btn" title="放大">＋</button>
+      <button id="treeFit" class="mini-btn wide" title="适应宽度">适应</button>
+    </div>
+  </div>
+  <div id="treeBody" class="tree-body"></div>
+</section>
 
 <script src="data/monsters.js"></script>
 <script src="data/lookups.js"></script>

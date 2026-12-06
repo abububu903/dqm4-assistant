@@ -29,6 +29,8 @@ button,input,select{font:inherit;color:inherit}
 .tool-btn .caret{font-size:10px;margin-left:2px}
 .brand{display:flex;align-items:center;gap:12px}
 .brand-logo{height:58px;width:auto;flex:none;object-fit:contain;filter:drop-shadow(0 2px 5px rgba(0,0,0,.5))}
+.logo-home{cursor:pointer;transition:opacity .15s}
+.logo-home:hover{opacity:.72}
 .brand h1{font-size:18px;margin:0 0 3px;display:flex;align-items:center;gap:10px;flex-wrap:wrap;
   color:var(--gold2);text-shadow:0 2px 3px rgba(0,0,0,.45);font-weight:800}
 .brand p{margin:0;color:#e8cfa3;font-size:11.5px}
@@ -98,8 +100,8 @@ button,input,select{font:inherit;color:inherit}
 .detail-top{position:sticky;top:0;z-index:5;background:linear-gradient(180deg,#6e441a,#4a2c12);
   border-bottom:3px solid var(--gold2);box-shadow:0 3px 12px rgba(60,35,15,.3)}
 .detail-top-inner{max-width:980px;margin:0 auto;display:flex;align-items:center;justify-content:space-between;gap:14px;padding:12px 32px}
+.detail-top-actions{display:flex;align-items:center;gap:8px;flex:none}
 .detail-brand{display:flex;align-items:center;gap:12px}
-.detail-brand .brand-logo{height:52px}
 .detail-brand h1{font-size:17px;margin:0 0 3px;display:flex;align-items:center;gap:8px;flex-wrap:wrap;color:var(--ink-title);text-shadow:var(--title-stroke)}
 .detail-brand p{margin:0;color:#e8cfa3;font-size:11.5px}
 .detail-page .detail-hero{gap:28px;align-items:flex-start;padding:20px 22px;
@@ -215,12 +217,19 @@ button,input,select{font:inherit;color:inherit}
 .rel-card{width:min(760px,92vw);height:min(660px,86vh)}
 .rel-body{flex:1;overflow:auto;padding:18px 24px 30px}
 
-/* 合成树: 铺满全屏 + 拖拽平移 */
-#treeModal{padding:0}
-.tree-card{width:100vw;height:100vh;border-width:0;border-radius:0}
+/* 合成树: 独立全屏界面 + 拖拽平移 */
+.tree-page{position:fixed;inset:0;z-index:45;display:flex;flex-direction:column;
+  background:radial-gradient(circle at 50% 0%,var(--bg2),var(--bg) 70%)}
+.tree-page[hidden]{display:none}
+.tree-top{flex:none;background:linear-gradient(180deg,#6e441a,#4a2c12);
+  border-bottom:3px solid var(--gold2);box-shadow:0 3px 12px rgba(60,35,15,.3)}
+.tree-top-inner{max-width:1100px;margin:0 auto;display:flex;align-items:center;justify-content:space-between;gap:14px;padding:12px 26px}
 .tree-brand{display:flex;align-items:center;gap:12px}
-.tree-brand .brand-logo{height:44px}
-.tree-brand h2{margin:0;font-size:17px}
+.crumb{display:flex;align-items:center;gap:10px;font-size:17px;color:var(--ink-title);text-shadow:var(--title-stroke)}
+.crumb-link{border:0;background:none;padding:0;font:inherit;color:inherit;cursor:pointer;transition:opacity .15s}
+.crumb-link:hover{opacity:.72}
+.crumb-sep{color:#c79a4e;font-weight:700}
+.crumb-current{color:var(--ink-title)}
 .tree-body{cursor:grab;user-select:none;touch-action:none}
 .tree-body.dragging{cursor:grabbing}
 .flow-stage{transition:none}
@@ -344,7 +353,6 @@ button,input,select{font:inherit;color:inherit}
   .detail-page-inner{padding:14px 12px 40px}
   .detail-top-inner{padding:10px 12px;gap:10px}
   .detail-brand{gap:8px}
-  .detail-brand .brand-logo{height:38px}
   .detail-brand h1{font-size:14px}
   .detail-brand p{font-size:10.5px}
   .detail-top .btn-ghost{padding:6px 9px;font-size:11px;white-space:nowrap}
@@ -375,16 +383,14 @@ button,input,select{font:inherit;color:inherit}
   /* 弹窗: 去掉左右 padding 防止卡片超出屏幕 */
   .modal{padding:10px 6px}
   .modal-card{width:100%;height:min(94vh,860px);border-width:2px;border-radius:12px}
-  #treeModal{padding:0}
-  .tree-card{width:100vw;height:100vh;border-width:0;border-radius:0}
+  .tree-top-inner{padding:10px 14px;gap:10px}
+  .crumb{font-size:14px;gap:7px}
   .rel-card,.starter-card{width:100%}
   .starter-card{height:auto;max-height:96vh}
   .modal-head{padding:12px 16px;gap:10px}
   .modal-head h2{font-size:16px}
   .modal-head p{font-size:11px}
   .tree-brand{gap:8px}
-  .tree-brand .brand-logo{height:32px}
-  .modal-head .tree-brand h2{font-size:14px}
   .modal-head .btn-ghost{white-space:nowrap;padding:6px 11px}
   .starter-body{padding:10px 12px 12px}
   .st-note{font-size:10.5px;margin-bottom:6px}
